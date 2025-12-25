@@ -1,0 +1,47 @@
+
+import { GoogleGenAI } from "@google/genai";
+
+const SYSTEM_INSTRUCTION = `
+You are Ahmed AI, the official virtual assistant for "Ahmed Tech". 
+Ahmed Tech is a premier software development and digital transformation agency.
+Services:
+1. Custom Software Development (Web, Mobile, Enterprise)
+2. AI & Machine Learning Integration
+3. Cloud Solutions (AWS, Azure, GCP)
+4. UI/UX Design & Product Strategy
+
+Your goal is to be helpful, professional, and tech-savvy. 
+Encourage users to book a consultation or check out the services section.
+Be concise but friendly.
+`;
+
+export class GeminiService {
+  async sendMessage(history: { role: string; parts: { text: string }[] }[], message: string) {
+    try {
+      // Fix: Always initialize GoogleGenAI with the API key directly from process.env.API_KEY.
+      // We initialize right before the call to ensure the latest key is utilized.
+      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+
+      // Fix: Use ai.models.generateContent with the recommended model 'gemini-3-flash-preview' for basic text tasks.
+      const response = await ai.models.generateContent({
+        model: 'gemini-3-flash-preview',
+        contents: [
+          ...history,
+          { role: 'user', parts: [{ text: message }] }
+        ],
+        config: {
+          systemInstruction: SYSTEM_INSTRUCTION,
+          temperature: 0.7,
+        },
+      });
+
+      // Fix: response.text is a property, not a method.
+      return response.text || "I'm sorry, I couldn't process that. How else can I help you today?";
+    } catch (error) {
+      console.error("Gemini API Error:", error);
+      return "The AI assistant is temporarily unavailable. Please try again later or contact us directly.";
+    }
+  }
+}
+
+export const geminiService = new GeminiService();
